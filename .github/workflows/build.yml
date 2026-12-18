@@ -86,7 +86,7 @@ jobs:
 
       - name: Apply site-auth unlock patch
         if: steps.decide.outputs.build == 'true'
-        run: bash scripts/apply_patch.sh upstream
+        run: bash scripts/apply_patch.sh upstream && sed -i 's|playwright install-deps|/opt/venv/bin/playwright install-deps|g' upstream/Dockerfile
 
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
