@@ -127,7 +127,7 @@ jobs:
           context: upstream
           file: upstream/docker/Dockerfile
           # 默认仅 amd64（多数自托管为 x86）。如需 arm64，取消下行注释（QEMU 模拟，构建会显著变慢）。
-          platforms: linux/amd64
+          platforms: linux/arm64/v8
           # platforms: linux/amd64,linux/arm64/v8
           push: true
           tags: ${{ steps.meta.outputs.tags }}
