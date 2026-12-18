@@ -88,48 +88,11 @@ jobs:
         if: steps.decide.outputs.build == 'true'
         run: |
           bash scripts/apply_patch.sh upstream
-          # 规范化上游 Dockerfile 里的 playwright 安装命令，避免两类历史报错：
-          #  1) exit 127：$(find / -name playwright ...) 找不到可执行 CLI
-          #  2) exit 100：非 root 执行 apt / dpkg lock，或 venv 内 playwright 不在 PATH
+          # 规范化上游 Dockerfile 的 playwright 安装命令（解决 exit 127 / exit 100），
+          # 逻辑抽到 scripts/normalize_dockerfile.py，避免 YAML heredoc 缩进问题。
           dockerfile="$(find upstream -name 'Dockerfile' -type f | head -n 1)"
           echo "正在规范化 ${dockerfile} 中的 playwright 安装命令 ..."
-          python3 - "$dockerfile" <<'PYEOF'
-          import re, sys, io
-          
-          path = sys.argv[1]
-          with io.open(path, 'r', encoding='utf-8') as f:
-              text = f.read()
-          
-          # 1) 干掉 $(find / -name playwright ...) 这种不稳定写法
-          text = re.sub(
-              r'\$\(\s*find[^\n]*?-name\s+playwright[^\n]*?\)\s*install-deps\s*chromium',
-              'playwright install-deps chromium',
-              text,
-          )
-          
-          # 2) 统一 install-deps / install 的调用前缀为 python -m playwright（venv 内最稳）
-          text = re.sub(r'(?<![\w/\-])playwright\s+(install-deps\s+chromium)', r'python -m playwright \1', text)
-          text = re.sub(r'(?<![\w/\-])playwright\s+(install\s+chromium)', r'python -m playwright \1', text)
-          
-          # 3) install-deps 必须在 root 阶段执行：若其后存在 USER 切换，则其前确保 USER root
-          lines = text.splitlines()
-          out = []
-          seen_user_root_before_deps = False
-          for line in lines:
-              if re.search(r'python -m playwright install-deps', line):
-                  if not seen_user_root_before_deps:
-                      out.append('USER root')
-                      seen_user_root_before_deps = True
-              out.append(line)
-          text = '\n'.join(out) + ('\n' if text.endswith('\n') else '')
-          
-          with io.open(path, 'w', encoding='utf-8') as f:
-              f.write(text)
-          print('已规范化，当前相关行：')
-          for i, l in enumerate(text.splitlines(), 1):
-              if 'playwright' in l or re.match(r'\s*USER\s+', l):
-                  print(f'{i}: {l}')
-          PYEOF
+          python3 scripts/normalize_dockerfile.py "$dockerfile"
 
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
