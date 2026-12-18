@@ -86,7 +86,7 @@ jobs:
 
       - name: Apply site-auth unlock patch
         if: steps.decide.outputs.build == 'true'
-        run: bash scripts/apply_patch.sh upstream && find . -name "Dockerfile" -exec sed -i 's|/opt/venv/bin/playwright|python3 -m playwright|g; s|playwright install-deps|python3 -m playwright install-deps|g; s|python3 -m python3 -m|python3 -m|g' {} +
+        run: bash scripts/apply_patch.sh upstream && find . -name "Dockerfile" -exec sed -i 's|python3 -m playwright install-deps|$(find / -name playwright -type f 2>/dev/null \| head -n 1) install-deps|g; s|playwright install-deps|$(find / -name playwright -type f 2>/dev/null \| head -n 1) install-deps|g' {} +
 
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
