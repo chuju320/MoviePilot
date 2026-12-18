@@ -86,7 +86,7 @@ jobs:
 
       - name: Apply site-auth unlock patch
         if: steps.decide.outputs.build == 'true'
-        run: RUN pip install playwright && playwright install chromium && bash scripts/apply_patch.sh upstream
+        run: pip install playwright && playwright install chromium && bash scripts/apply_patch.sh upstream
 
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
