@@ -86,7 +86,7 @@ jobs:
 
       - name: Apply site-auth unlock patch
         if: steps.decide.outputs.build == 'true'
-        run: bash scripts/apply_patch.sh upstream && find . -name "Dockerfile" -exec sed -i 's|python3 -m playwright install-deps|$(find / -name playwright -type f 2>/dev/null \| head -n 1) install-deps|g; s|playwright install-deps|$(find / -name playwright -type f 2>/dev/null \| head -n 1) install-deps|g' {} +
+        run: bash scripts/apply_patch.sh upstream && sed -i 's|playwright install-deps chromium|true|g' upstream/docker/Dockerfile
 
       - name: Docker meta
         if: steps.decide.outputs.build == 'true'
